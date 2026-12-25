@@ -1,0 +1,28 @@
+No crash when the iBridge drops off the bus twice. Removing the Touch Bar
+released the display interface's power reference but still noted it as held.
+If the iBridge then came back with its keys only and went away again, the
+reference was released on a display interface that isn't there, a NULL
+pointer. The same goes for taking it again after a sleep.
+
+--- a/apple-touchbar.c
++++ b/apple-touchbar.c
+@@ -366,7 +366,7 @@
+ 	if (pending_disp != APPLETB_CMD_DISP_NONE)
+ 		rc2 = appletb_set_tb_disp(tb_dev, pending_disp);
+ 
+-	if (restore_autopm && tb_dev->tb_autopm_off)
++	if (restore_autopm && tb_dev->tb_autopm_off && tb_dev->disp_iface.hdev)
+ 		appletb_disable_autopm(tb_dev->disp_field->report->device);
+ 
+ 	spin_lock_irqsave(&tb_dev->tb_lock, flags);
+@@ -1295,8 +1295,9 @@
+ 		appletb_set_tb_mode(tb_dev, APPLETB_CMD_MODE_OFF);
+ 		appletb_set_tb_disp(tb_dev, APPLETB_CMD_DISP_ON);
+ 
+-		if (tb_dev->tb_autopm_off)
++		if (tb_dev->tb_autopm_off && tb_dev->disp_iface.hdev)
+ 			hid_hw_power(tb_dev->disp_iface.hdev, PM_HINT_NORMAL);
++		tb_dev->tb_autopm_off = false;
+ 
+ 		dev_info(tb_dev->log_dev, "Touchbar deactivated\n");
+ 	}

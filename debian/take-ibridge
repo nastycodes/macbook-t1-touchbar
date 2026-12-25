@@ -1,0 +1,28 @@
+#!/bin/sh
+# Hands the T1's HID interfaces (Touch Bar, its display and the light sensor)
+# that another driver took over to apple-ibridge. Run by udev when that
+# happens (40-macbook-t1-touchbar.rules), with the device's name, or by hand
+# with none for all of them. Without a driver for this kernel everything
+# stays as it is, so the light sensor still works.
+
+set -u
+hid=${T1_TEST_ROOT:-}/sys/bus/hid
+modprobe=${T1_TEST_MODPROBE:-modprobe}
+
+for path in "$hid"/devices/0003:05AC:8600.*; do
+    [ -e "$path" ] || continue
+    dev=${path##*/}
+    if [ -n "${1:-}" ] && [ "$dev" != "$1" ]; then
+        continue
+    fi
+    # Loading the driver first: hid-generic gives its devices up to it.
+    "$modprobe" apple_ibridge 2>/dev/null || exit 0
+    [ -d "$hid/drivers/apple-ibridge-hid" ] || exit 0
+    if [ -e "$path/driver" ]; then
+        driver=$(basename "$(readlink "$path/driver")")
+        [ "$driver" != apple-ibridge-hid ] || continue
+        echo "$dev" > "$hid/drivers/$driver/unbind" 2>/dev/null || true
+    fi
+    echo "$dev" > "$hid/drivers/apple-ibridge-hid/bind" 2>/dev/null || true
+done
+exit 0

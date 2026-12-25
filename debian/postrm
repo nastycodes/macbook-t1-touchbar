@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = remove ] && [ -e /run/udev/control ]; then
+    udevadm control --reload || true
+    # Only now: with the rules still there, take-ibridge would load the
+    # driver again as soon as hid-sensor-hub gets the light sensor back. The
+    # Touch Bar goes dark. rmmod, as the modules' files are gone already.
+    rmmod apple_touchbar >/dev/null 2>&1 || true
+    rmmod apple_ibridge >/dev/null 2>&1 || true
+fi
+
+#DEBHELPER#
+exit 0

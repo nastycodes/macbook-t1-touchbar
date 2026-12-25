@@ -1,0 +1,26 @@
+# The Touch Bar of 2016 and 2017 MacBook Pros, on Apple's T1 chip (iBridge,
+# USB 05ac:8600). Only on those four models; everything else, iPhones on the
+# same Mac included, is left as it was.
+
+ACTION=="remove", GOTO="macbook_t1_touchbar_end"
+ATTR{[dmi/id]product_name}!="MacBookPro13,2|MacBookPro13,3|MacBookPro14,2|MacBookPro14,3", GOTO="macbook_t1_touchbar_end"
+
+# usbmuxd's rules (39-usbmuxd.rules) take the T1 for an iPhone: they switch
+# all of it off (configuration 0) and give it to usbmuxd, which would put it
+# in its recovery configuration. That is undone here: root owns it, usbmuxd
+# isn't started for it, and it goes into configuration 1, which has the Touch
+# Bar, the light sensor and the camera. The driver can't have it suspended
+# on its own while the Mac is awake, so power saving is off for it.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05ac", ATTR{idProduct}=="8600", OWNER="root", ENV{USBMUX_SUPPORTED}="", ENV{SYSTEMD_WANTS}=""
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05ac", ATTR{idProduct}=="8600", ATTR{power/control}="on", ATTR{bConfigurationValue}="1"
+
+# The camera's driver turns power saving on again for the whole T1.
+ACTION=="bind", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", DRIVER=="uvcvideo", ATTRS{idVendor}=="05ac", ATTRS{idProduct}=="8600", ATTR{../power/control}="on"
+
+# The kernel's hid-sensor-hub driver wants the light sensor and takes the
+# Touch Bar's display with it, as the two share an interface. When it got
+# there first, which is up to chance at start-up, the interface is handed
+# over. apple-ibridge passes the light sensor on to hid-sensor-hub.
+ACTION=="add|bind", SUBSYSTEM=="hid", KERNEL=="0003:05AC:8600.*", DRIVER=="?*", DRIVER!="apple-ibridge-hid", RUN+="/usr/lib/macbook-t1-touchbar/take-ibridge %k"
+
+LABEL="macbook_t1_touchbar_end"

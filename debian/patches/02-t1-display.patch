@@ -1,0 +1,57 @@
+The Touch Bar dims and switches off when nobody uses the Mac, as the original
+driver (t2linux/apple-ib-drv) has it. This fork skipped every display command
+on a T1, saying a T1 has no display interface. It has one, next to the light
+sensor on the iBridge's second HID interface, but hid-sensor-hub had it: the
+device made here for the Touch Bar has the whole interface's report
+descriptor, light sensor included, so the kernel put it in the sensor hub
+group. The Touch Bar's devices are now in the generic group from the start.
+With the commands skipped the bar stayed lit for good, and after five idle
+minutes the driver took it for off and swallowed the next touch.
+
+The keys still work without the display interface: a display command then
+fails with -ENOTCONN, which leaves the display's state as it is. When the
+interface turns up after the keys, the bar is brought up to date.
+
+--- a/apple-ibridge.c
++++ b/apple-ibridge.c
+@@ -105,8 +105,10 @@
+ }
+ 
+ static struct hid_device_id appleib_sub_hid_ids[] = {
+-	{ HID_USB_DEVICE(USB_VENDOR_ID_LINUX_FOUNDATION,
+-			 USB_DEVICE_ID_IBRIDGE_TB) },
++	/* not left to hid_scan_report(), which would see the light sensor */
++	{ HID_DEVICE(BUS_USB, HID_GROUP_GENERIC,
++		     USB_VENDOR_ID_LINUX_FOUNDATION,
++		     USB_DEVICE_ID_IBRIDGE_TB) },
+ 	{ HID_USB_DEVICE(USB_VENDOR_ID_LINUX_FOUNDATION,
+ 			 USB_DEVICE_ID_IBRIDGE_ALS) },
+ };
+--- a/apple-touchbar.c
++++ b/apple-touchbar.c
+@@ -287,15 +287,6 @@
+ 	struct hid_report *report;
+ 	int rc;
+ 
+-	/*
+-	 * T1 has no separate display-control interface; the bar is driven
+-	 * entirely by the mode-set (appletb_set_tb_mode), so display ops are
+-	 * a no-op success here. This keeps the worker/idle paths from hitting
+-	 * the NULL disp_field/disp_iface for T1.
+-	 */
+-	if (tb_dev->is_t1)
+-		return 0;
+-
+ 	if (!tb_dev->disp_iface.hdev)
+ 		return -ENOTCONN;
+ 
+@@ -1266,6 +1257,9 @@
+ 		}
+ 
+ 		dev_dbg(tb_dev->log_dev, "Touchbar activated\n");
++	} else {
++		/* the other interface came first: send what is pending */
++		appletb_update_touchbar(tb_dev, true);
+ 	}
+ 
+ 	return 0;

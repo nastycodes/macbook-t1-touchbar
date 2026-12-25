@@ -1,0 +1,38 @@
+#!/bin/sh
+# Builds apple-ib-drv for every kernel whose headers are installed: the one
+# running and the one that starts next. Kernels installed later get it from
+# dkms's own kernel hook (AUTOINSTALL). A build that fails leaves the package
+# installed without a module. On a Mac with a T1 the Touch Bar then starts
+# straight away; with the driver running already, an update is used from the
+# next restart on.
+set -e
+
+NAME=apple-ib-drv
+VERSION=0.3.0+20d65c7
+
+if [ "$1" = configure ]; then
+    if ! dkms status -m "$NAME" -v "$VERSION" 2>/dev/null | grep -q .; then
+        dkms add -m "$NAME" -v "$VERSION" || true
+    fi
+    for dir in /lib/modules/*/build; do
+        [ -e "$dir" ] || continue
+        kernel=${dir%/build}
+        kernel=${kernel##*/}
+        dkms install -m "$NAME" -v "$VERSION" -k "$kernel" || echo "macbook-t1-touchbar-dkms: apple-ib-drv did not build for $kernel" >&2
+    done
+    if [ ! -d /sys/module/apple_ibridge ] && [ -e /run/udev/control ]; then
+        udevadm control --reload || true
+        case $(cat /sys/class/dmi/id/product_name 2>/dev/null) in
+        MacBookPro13,[23] | MacBookPro14,[23])
+            if modprobe apple_ibridge; then
+                udevadm trigger --action=add --subsystem-match=usb --attr-match=idVendor=05ac --attr-match=idProduct=8600 || true
+            else
+                echo "macbook-t1-touchbar-dkms: no driver for the running kernel; the Touch Bar needs its headers (linux-headers-$(uname -r)) or a restart into a newer kernel" >&2
+            fi
+            ;;
+        esac
+    fi
+fi
+
+#DEBHELPER#
+exit 0

@@ -1,0 +1,38 @@
+#!/usr/bin/make -f
+
+# t1-touchbar 0.3.0: the T1 fork of t2linux/apple-ib-drv that builds on
+# Linux 7 and doesn't freeze these Macs. Pinned to its last commit
+# (1 Jul 2026) and checked; debian/patches go on top, each says why.
+COMMIT := 20d65c7b0fe6d05ea9734f869b27384a62de5109
+VERSION := 0.3.0+20d65c7
+TARBALL := t1-touchbar-20d65c7.tar.gz
+SHA256 := b0bdb61ab72582c22bdd79fd89ee57ee4aed7409d61e9fbf53d6c1b5494d8289
+SRC := build/t1-touchbar-$(COMMIT)/apple-ib-drv
+DEST := debian/macbook-t1-touchbar-dkms
+
+%:
+	dh $@
+
+# GitHub's archive of AJ-dev-i60/t1-touchbar at $(COMMIT), checked before it
+# is used. dkms compiles it on the PC, for each kernel.
+override_dh_auto_configure:
+	echo "$(SHA256)  $(TARBALL)" | sha256sum -c -
+	rm -rf build && mkdir build
+	tar -xzf $(TARBALL) -C build
+	set -e; for p in debian/patches/*.patch; do patch -d $(SRC) -p1 --no-backup-if-mismatch < $$p; done
+
+override_dh_auto_build:
+
+override_dh_auto_test:
+	sh tests/take-ibridge-test.sh
+
+override_dh_auto_clean:
+	rm -rf build
+
+override_dh_auto_install:
+	mkdir -p $(DEST)/usr/src/apple-ib-drv-$(VERSION)
+	cd $(SRC) && cp Makefile LICENSE *.c *.h $(CURDIR)/$(DEST)/usr/src/apple-ib-drv-$(VERSION)/
+	sed 's/#VERSION#/$(VERSION)/' debian/dkms.conf > $(DEST)/usr/src/apple-ib-drv-$(VERSION)/dkms.conf
+	install -D -m644 debian/modprobe.conf $(DEST)/usr/lib/modprobe.d/macbook-t1-touchbar.conf
+	install -D -m644 debian/udev.rules $(DEST)/usr/lib/udev/rules.d/40-macbook-t1-touchbar.rules
+	install -D -m755 debian/take-ibridge $(DEST)/usr/lib/macbook-t1-touchbar/take-ibridge

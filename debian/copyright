@@ -1,0 +1,80 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: t1-touchbar (apple-ib-drv)
+Source: https://github.com/AJ-dev-i60/t1-touchbar
+Comment: The driver was written by Ronald Tschalär (roadrunner2) and is
+ maintained by the t2linux contributors at
+ https://github.com/t2linux/apple-ib-drv. t1-touchbar is Armandt's
+ (AJ-dev-i60) fork of it for Linux 7 and the T1. t1-touchbar-20d65c7.tar.gz
+ is GitHub's archive of that fork, unchanged; only its apple-ib-drv
+ directory is used. The changes made to it here are in debian/patches.
+ The packaging follows wildos-facetimehd-dkms and wildos-xone-dkms from
+ https://github.com/wildorigins/wildos.
+
+Files: *
+Copyright: 2017-2018 Ronald Tschalär
+ the t2linux/apple-ib-drv contributors
+ 2026 Armandt (AJ-dev-i60)
+License: GPL-2
+
+Files: t1-touchbar-20d65c7.tar.gz
+Copyright: 2017-2018 Ronald Tschalär
+ the t2linux/apple-ib-drv contributors
+ 1999 Andreas Gal
+ 2000-2005 Vojtech Pavlik
+ 2005 Michael Haboustak
+ 2006-2007 Jiri Kosina
+ 2026 Armandt (AJ-dev-i60)
+License: GPL-2 and GPL-2+ and Expat
+Comment: apple-ib-drv is GPL-2, its hid-ids.h (from the Linux kernel)
+ GPL-2+. The fork's installer and documentation, which are not used, are
+ Expat.
+
+Files: debian/* tests/* README.md
+Copyright: 2026 nastycodes
+ 2026 Wild OS Developers
+License: GPL-3+
+
+Files: debian/patches/*
+Copyright: 2026 nastycodes
+License: GPL-2
+
+License: GPL-2
+ On Debian systems the full text of the GNU General Public License version 2
+ is in /usr/share/common-licenses/GPL-2.
+
+License: GPL-2+
+ This program is free software; you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the Free
+ Software Foundation; either version 2 of the License, or (at your option)
+ any later version.
+ .
+ On Debian systems the full text of the GNU General Public License version 2
+ is in /usr/share/common-licenses/GPL-2.
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the Free
+ Software Foundation, either version 3 of the License, or (at your option)
+ any later version.
+ .
+ On Debian systems the full text of the GNU General Public License version 3
+ is in /usr/share/common-licenses/GPL-3.
+
+License: Expat
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.

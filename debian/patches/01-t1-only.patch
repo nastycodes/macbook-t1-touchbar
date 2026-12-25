@@ -1,0 +1,20 @@
+Only the T1's Touch Bar. The driver also claims the Touch Bar of Macs with a
+T2 chip (05ac:8102 and 05ac:8302), which the kernel has drivers of its own
+for (hid-appletb-kbd, hid-appletb-bl, appletbdrm). Without these entries the
+module has no alias for them, so it is never loaded on, or bound to, a T2.
+
+--- a/apple-touchbar.c
++++ b/apple-touchbar.c
+@@ -1451,12 +1451,6 @@
+ 	{ HID_USB_DEVICE(USB_VENDOR_ID_LINUX_FOUNDATION,
+ 			 USB_DEVICE_ID_IBRIDGE_TB),
+ 	  .driver_data = APPLETB_FEATURE_IS_T1 },
+-	/* MacBook Pro's 2018, 2019, with T2 chip: iBridge DFR brightness */
+-	{ HID_USB_DEVICE(USB_VENDOR_ID_APPLE,
+-			USB_DEVICE_ID_APPLE_TOUCHBAR_BACKLIGHT) },
+-	/* MacBook Pro's 2018, 2019, with T2 chip: iBridge Display */
+-	{ HID_USB_DEVICE(USB_VENDOR_ID_APPLE,
+-			USB_DEVICE_ID_APPLE_TOUCHBAR_DISPLAY) },
+ 	{ },
+ };
+ 

@@ -1,0 +1,6 @@
+macbook-t1-touchbar-dkms (0.1.0) trixie; urgency=medium
+
+  * First release: driver, udev rules and helper for the Touch Bar of
+    MacBookPro13,2, 13,3, 14,2 and 14,3 (Apple T1).
+
+ -- nastycodes <114428134+nastycodes@users.noreply.github.com>  Fri, 25 Dec 2026 05:00:00 +0000

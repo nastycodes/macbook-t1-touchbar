@@ -1,0 +1,21 @@
+Source: macbook-t1-touchbar-dkms
+Section: kernel
+Priority: optional
+Maintainer: nastycodes <114428134+nastycodes@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: macbook-t1-touchbar-dkms
+Architecture: all
+Depends: ${misc:Depends}, dkms, kmod, udev
+Recommends: linux-headers-amd64
+Description: Driver for the Touch Bar in 2016 and 2017 MacBook Pros (T1)
+ apple-ib-drv, the free driver for the iBridge (Apple's T1 chip) in
+ MacBookPro13,2, 13,3, 14,2 and 14,3, built by dkms for every kernel
+ installed. The T1 draws the Touch Bar itself: Esc, brightness, keyboard
+ light, media and volume keys, and F1 to F12 while Fn is held. The camera
+ and the light sensor, which are on the T1 as well, keep working.
+ .
+ Does nothing on any other computer. Macs with a T2 chip (2018 and later)
+ need the kernel's own drivers instead.

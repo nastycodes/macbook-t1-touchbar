@@ -1,0 +1,50 @@
+The Touch Bar comes back after sleep.
+
+- Setting the mode returned what usb_control_msg() returns, the number of
+  bytes sent (1), while the caller waits for 0. The mode set last was never
+  noted, so after a sleep it still counted as off: the bar lit up and every
+  touch on it was thrown away.
+- Only reset_resume was handled. The iBridge keeps its power over a sleep now
+  that ASOC.SOCW is skipped, and may resume without a reset.
+- Resuming waited for the display interface even when there is none, and
+  without one the display counted as off from then on.
+
+--- a/apple-touchbar.c
++++ b/apple-touchbar.c
+@@ -278,7 +278,8 @@
+ 
+ 	kfree(buf);
+ 
+-	return rc;
++	/* both ways of sending return the number of bytes sent */
++	return rc < 0 ? rc : 0;
+ }
+ 
+ static int appletb_set_tb_disp(struct appletb_device *tb_dev,
+@@ -756,7 +757,8 @@
+ 	 * event in that case.
+ 	 */
+ 	if (tb_dev->cur_tb_mode == APPLETB_CMD_MODE_OFF ||
+-	    tb_dev->cur_tb_disp == APPLETB_CMD_DISP_OFF) {
++	    (tb_dev->disp_iface.hdev &&
++	     tb_dev->cur_tb_disp == APPLETB_CMD_DISP_OFF)) {
+ 		send_dummy = true;
+ 		rc = 1;
+ 	/* translate special keys */
+@@ -1400,7 +1402,7 @@
+ 		iface_info->suspended = false;
+ 
+ 	if ((tb_dev->mode_iface.hdev && !tb_dev->mode_iface.suspended) &&
+-	    (tb_dev->disp_iface.hdev && !tb_dev->disp_iface.suspended)) {
++	    (!tb_dev->disp_iface.hdev || !tb_dev->disp_iface.suspended)) {
+ 		/*
+ 		 * Restore touch bar state. Note that autopm state is not
+ 		 * preserved, so need explicitly restore that here.
+@@ -1459,6 +1461,7 @@
+ 	.input_configured = appletb_input_configured,
+ #ifdef CONFIG_PM
+ 	.suspend = appletb_suspend,
++	.resume = appletb_reset_resume,
+ 	.reset_resume = appletb_reset_resume,
+ #endif
+ };

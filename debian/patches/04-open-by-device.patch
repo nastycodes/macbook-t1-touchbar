@@ -1,0 +1,23 @@
+Reports go to the device that was opened. A device opened while it is being
+added isn't in the list yet, and the first free place was taken for its own.
+With the light sensor added before the Touch Bar's display that is the wrong
+one. Its place is known from its product ID.
+
+--- a/apple-ibridge.c
++++ b/apple-ibridge.c
+@@ -300,12 +300,10 @@
+ 		 * hid_hw_open(), and hence appleib_ll_open(), is called
+ 		 * from the driver's probe function, which in turn is called
+ 		 * while adding the sub-hdev; but at this point we haven't yet
+-		 * added the sub-hdev to our list. So if we don't find the
+-		 * sub-hdev in our list assume it's in the process of being
+-		 * added and set the flag on the first unset sub-hdev.
++		 * added the sub-hdev to our list. So go by its product ID,
++		 * which gives its place in the list.
+ 		 */
+-		if (hdev_info->sub_hdevs[i] == hdev ||
+-		    !hdev_info->sub_hdevs[i]) {
++		if (appleib_sub_hid_ids[i].product == hdev->product) {
+ 			WRITE_ONCE(hdev_info->sub_open[i], open);
+ 			return 0;
+ 		}
