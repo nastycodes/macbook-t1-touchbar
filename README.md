@@ -2,7 +2,7 @@
 
 Makes the Touch Bar of the 2016 and 2017 MacBook Pros work on Debian 13 (trixie) and systems based on it: MacBookPro13,2, 13,3, 14,2 and 14,3, the ones with Apple's T1 chip (the iBridge, USB `05ac:8600`). It is a Debian package with the driver `apple-ib-drv`, built by dkms on the Mac, and the udev rules that let it start.
 
-**Early days.** Tested on one Mac, a MacBookPro14,2 with [Wild OS](https://github.com/wildorigins/wildos) 0.1 Beta 2 and Linux 7.3.8. The other three models are untested, and so is plain Debian on a real Mac. Sleep doesn't work reliably on that Mac, see [Tests](#tests). Not for Macs with a T2 chip (2018 and later).
+**Early days.** Tested on one Mac, a MacBookPro14,2 with [Wild OS](https://github.com/wildorigins/wildos) 0.1 Beta 2 and Linux 7.3.8. The other three models are untested, and so is plain Debian on a real Mac. Sleep doesn't work reliably on that Mac without [macbook-t1-sleep](https://github.com/nastycodes/macbook-t1-sleep), see [Tests](#tests). Not for Macs with a T2 chip (2018 and later).
 
 The T1 draws the bar itself: Esc, brightness, keyboard light, media and volume keys, and F1 to F12 while Fn is held. It dims and then switches off after five minutes without input. Buttons of your own and Touch ID are not part of this.
 
@@ -76,7 +76,7 @@ On a Mac. Most of these ran before `05-unplug.patch` was added; the last row is 
 | Reinstalling, purging (driver unloaded, light sensor back with hid-sensor-hub, no files left), installing again without a restart | passed | not tested |
 | With `05-unplug.patch`: bar lit after a restart, Esc and volume up work | passed | not tested |
 
-About sleep: on this MacBookPro14,2 programs freeze after waking because the Apple SSD (`106b:2003`) doesn't answer. It also happened with the T1 switched off, so with nothing for this driver to drive, though the module was loaded. With `d3cold_allowed` set to 0 for the SSD it answered at once. After a sleep the Wi-Fi (brcmfmac, BCM43602) can stop answering too, and then refuses the next sleep (`brcmf_pcie_pm_enter_D3` returns -5). The Touch Bar came back each time. This package changes neither.
+About sleep: on this MacBookPro14,2 programs freeze after waking because the Apple SSD (`106b:2003`) doesn't answer. It also happened with the T1 switched off, so with nothing for this driver to drive, though the module was loaded. With `d3cold_allowed` set to 0 for the SSD it answered at once. After a sleep the Wi-Fi (brcmfmac, BCM43602) can stop answering too, and then refuses the next sleep (`brcmf_pcie_pm_enter_D3` returns -5). The Touch Bar came back each time. This package changes neither. [macbook-t1-sleep](https://github.com/nastycodes/macbook-t1-sleep) deals with both on the MacBookPro14,2; with it the Mac slept and woke up reliably in short tests, Touch Bar included.
 
 To check a Mac:
 
